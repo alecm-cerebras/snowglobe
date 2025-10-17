@@ -47,6 +47,8 @@ import langchain_community.document_loaders.text
 import langchain_community.document_loaders.html
 import langchain.tools.retriever
 import langchain_core.tools
+from langchain_cerebras import ChatCerebras
+from cerebras.cloud.sdk import Cerebras
 
 verbose = 2
 
@@ -212,7 +214,7 @@ class LLM():
         self.gen = gen if gen is not None else True
         self.embed = embed if embed is not None else False
 
-        if not self.source in ['openai', 'azure']:
+        if not self.source in ['openai', 'azure', 'cerebras']:
             options = read_yaml(self.menu)
             # When using the default model and standard menu path,
             # if the model is not found then auto-install it.
@@ -257,6 +259,17 @@ class LLM():
                     azure_endpoint=self.azure_endpoint,
                     api_version=self.azure_version,
                 )
+        elif self.source == 'cerebras':
+            # Model Source: Cerebras (Cloud)
+            if self.gen:
+                self.llm = ChatCerebras(
+                    model=self.model,
+                    api_key=os.environ.get("CEREBRAS_API_KEY"),
+                    streaming=True,
+                )
+            if self.embed:
+                # Cerebras doesn't provide embeddings, fall back to OpenAI or another provider
+                self.embeddings = langchain_openai.OpenAIEmbeddings()
 
         elif self.source == 'llamacpp':
 
@@ -631,12 +644,12 @@ class Intelligent():
                     output = chain.invoke(variables)
                 else:
                     output = await chain.ainvoke(variables)
-                if self.llm.source in ['openai', 'azure']:
+                if self.llm.source in ['openai', 'azure', 'cerebras']:
                     output = output.content
                 output = output.strip()
             else:
                 def handle(chunk):
-                    if self.llm.source in ['openai', 'azure']:
+                    if self.llm.source in ['openai', 'azure', 'cerebras']:
                         chunk = chunk.content
                     print(chunk, end='', flush=True)
                     return chunk

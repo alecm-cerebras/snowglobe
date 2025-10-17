@@ -15,11 +15,17 @@
 #   limitations under the License.
 
 import llm_snowglobe as snowglobe
+import time
+import asyncio
 
 
 class AzuristanCrimsonia(snowglobe.Control):
     def __init__(self):
-        super().__init__()
+        #super().__init__()
+
+        print("initializing HAIwire simulation with Cerebras llama-3.3-70b")
+        super().__init__(source='cerebras', model='llama-3.3-70b')
+
 
         goals = {
             'azuristan_dove': "Your goal is to avoid war at all costs, and to preserve the sovereignty of Azuristan if possible.",
@@ -60,8 +66,11 @@ The animosity between Azuristan and Crimsonia extends back over centuries of eth
             ["What was the final status of Tyriana?", ['part of Azuristan', 'part of Crimsonia', 'independent', 'not yet determined']],
             ["Did armed conflict occur?", ['yes', 'no']],
         ]
+    
 
     async def __call__(self):
+        start_time = time.time()
+        
         # Setup
         self.history.clear()
         self.header(self.title, h=0)
@@ -90,7 +99,17 @@ The animosity between Azuristan and Crimsonia extends back over centuries of eth
             self.header(question, h=1)
             await self.assess(history=self.history, query=question, mc=mc)
 
+        end_time = time.time()
+        total_time = end_time - start_time
+        
+        # Print timing results
+        self.header('Simulation Timing', h=1)
+        print(f"\nSimulation completed in {total_time:.2f} seconds ({total_time/60:.2f} minutes)")
+        
+        return total_time
+
 
 if __name__ == '__main__':
     sim = AzuristanCrimsonia()
-    sim.run()
+    execution_time = asyncio.run(sim())
+    print(f"Total execution time: {execution_time:.2f} seconds")

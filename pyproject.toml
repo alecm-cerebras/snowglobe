@@ -34,7 +34,9 @@ langchain-huggingface = "*"
 langchain-chroma = "*"
 langchain-community = "*"
 langchain-text-splitters = "*"
+langchain-cerebras = "*"
 llama-cpp-python = ">=0.3.8"
+cerebras_cloud_sdk = "*"
 
 [tool.poetry.scripts]
 snowglobe_config = "llm_snowglobe.scripts:config"
