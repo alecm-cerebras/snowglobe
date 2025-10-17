@@ -13,7 +13,7 @@ Build the Docker image and run a container (without GPU).
 ./docker_setup.sh
 ```
 
-Or, build the Docker image and run a container (without GPU).
+Or, build the Docker image and run a container (with GPU).
 
 ```
 ENABLE_GPU=true ./docker_setup
@@ -45,7 +45,7 @@ Or, simulate a political wargame about a geopolitical crisis.
 examples/ac_sim.py
 ```
 
-## Human+AI Wargames
+## Human+AI Wargames (not working with Cerebras)
 
 To play a game between a human and an AI player, launch the server and start a game:
 
